@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/post.yml"]
+    paths: [".github/workflows/post.yml", "post.py"]
 permissions:
   contents: write
 concurrency: autopost

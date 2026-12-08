@@ -15,13 +15,20 @@ def check(r):
     return j
 
 def post_instagram(e):
-    path = e["video"]; size = os.path.getsize(path)
-    j = check(requests.post(f"{G}/{UID}/media", data={
-        "media_type": "REELS", "upload_type": "resumable", "caption": e["caption"],
-        "share_to_feed": "true", "access_token": TOK}))
-    cid, uri = j["id"], j["uri"]
-    with open(path, "rb") as f:
-        check(requests.post(uri, data=f, headers={"Authorization": f"OAuth {TOK}", "offset": "0", "file_size": str(size)}, timeout=600))
+    path = e["video"]; size = os.path.getsize(path); data = open(path, "rb").read()
+    for attempt in range(1, 4):
+        j = check(requests.post(f"{G}/{UID}/media", data={
+            "media_type": "REELS", "upload_type": "resumable", "caption": e["caption"],
+            "share_to_feed": "true", "access_token": TOK}))
+        cid, uri = j["id"], j["uri"]
+        print("container", cid, "upload uri host:", uri.split("/")[2], "attempt", attempt)
+        r = requests.post(uri, data=data, timeout=900, headers={
+            "Authorization": f"OAuth {TOK}", "offset": "0", "file_size": str(size),
+            "Content-Type": "application/octet-stream"})
+        print("upload response:", r.status_code, r.text[:400])
+        if r.status_code < 400: break
+        time.sleep(15)
+    else: sys.exit("Instagram upload failed 3 times")
     for _ in range(60):
         s = check(requests.get(f"{G}/{cid}", params={"fields": "status_code,status", "access_token": TOK}))
         print("instagram status:", s)
