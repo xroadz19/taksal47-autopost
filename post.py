@@ -30,6 +30,9 @@ def post(e):
     return check(requests.post(f"{G}/{UID}/media_publish", data={"creation_id": cid, "access_token": TOK}))["id"]
 
 def main():
+    if "--check" in sys.argv:
+        j = check(requests.get(f"{G}/{UID}", params={"fields": "username", "access_token": TOK}))
+        print("TOKEN OK for", j.get("username")); return
     entries = json.load(open("schedule.json")); now = dt.datetime.now(dt.timezone.utc); changed = False
     for e in entries:
         if e.get("posted"): continue
